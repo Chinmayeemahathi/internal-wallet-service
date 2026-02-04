@@ -20,6 +20,104 @@ Node.js + Express enables fast API development and is widely used in production 
 
 Docker ensures the project runs consistently on any machine.
 
+ENDPOINTS CHECKING:
+
+🔹 1. Get Wallet Balance
+
+GET
+
+http://localhost:3000/wallets/:userId/:assetId/balance
+
+Example
+http://localhost:3000/wallets/1/1/balance
+
+Response
+{
+  "balance": "70"
+}
+
+💰 2. Wallet Top-Up (Purchase Credits)
+
+POST
+
+http://localhost:3000/wallets/topup
+
+Headers
+Content-Type: application/json
+Idempotency-Key: unique-key-123
+
+Body
+{
+  "userId": 1,
+  "assetId": 1,
+  "amount": 100
+}
+
+Success Response
+{
+  "message": "Top-up successful"
+}
+
+🎁 3. Bonus / Incentive Credits
+
+POST
+
+http://localhost:3000/wallets/bonus
+
+Headers
+Content-Type: application/json
+Idempotency-Key: bonus-key-456
+
+Body
+{
+  "userId": 1,
+  "assetId": 1,
+  "amount": 50
+}
+
+Success Response
+{
+  "message": "Bonus added"
+}
+
+🛒 4. Spend Credits (Purchase in App)
+
+POST
+
+http://localhost:3000/wallets/spend
+
+Headers
+Content-Type: application/json
+Idempotency-Key: spend-key-789
+
+Body
+{
+  "userId": 1,
+  "assetId": 1,
+  "amount": 30
+}
+
+Success Response
+{
+  "message": "Purchase successful"
+}
+
+Failure Response (Insufficient Balance)
+{
+  "error": "Insufficient balance"
+}
+
+♻️ Idempotency Behavior
+
+If the same request is sent again with the same Idempotency-Key:
+
+{
+  "message": "Already processed"
+}
+
+
+This prevents duplicate credits or charges.
+
 🧠 System Design Overview
 
 This wallet uses a ledger-based (double-entry) architecture, similar to financial systems.
@@ -53,27 +151,6 @@ The system auto-loads initial data using seed.sql:
 Asset: Gold Coins
 Users: Alice (1), Bob (2)
 System account: SYSTEM (999)
-
-Wallets created for each user + system
-
-🧾 API Endpoints
-🔹 Get Balance
-GET /wallets/:userId/:assetId/balance
-
-🔹 Top-Up (Purchase Credits)
-POST /wallets/topup
-Headers: Idempotency-Key
-Body: { userId, assetId, amount }
-
-🔹 Bonus (Free Credits)
-POST /wallets/bonus
-Headers: Idempotency-Key
-Body: { userId, assetId, amount }
-
-🔹 Spend (Purchase Inside App)
-POST /wallets/spend
-Headers: Idempotency-Key
-Body: { userId, assetId, amount }
 
 🔒 Concurrency Handling
 
@@ -111,6 +188,7 @@ SUM(ledger_entries.amount)
 This ensures auditability and accuracy.
 
 🐳 Running the Project
+
 1️⃣ Start Containers
 docker-compose up --build
 
@@ -122,32 +200,6 @@ PostgreSQL → port 5432
 
 Database and seed data load automatically.
 
-🧪 Example Test Flow
-Add 100 Coins to Alice
-POST /wallets/topup
-Idempotency-Key: t1
-{
-  "userId": 1,
-  "assetId": 1,
-  "amount": 100
-}
-
-Spend 30 Coins
-POST /wallets/spend
-Idempotency-Key: t2
-{
-  "userId": 1,
-  "assetId": 1,
-  "amount": 30
-}
-
-Check Balance
-GET /wallets/1/1/balance
-
-
-Result:
-
-{ "balance": "70" }
 
 🌟 Engineering Highlights
 
@@ -166,4 +218,5 @@ Caching layer (Redis) for read-heavy balance queries
 Authentication & authorization
 
 Deployment to cloud (AWS/GCP/Azure)
+
 
